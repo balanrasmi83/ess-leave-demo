@@ -1,0 +1,44 @@
+name: CD
+
+# After a change reaches main, test it again and then "deploy" it
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest -v
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build release package
+        run: |
+          mkdir release
+          python -m zipfile -c release/leave-app.zip leave_app
+
+      - name: Save release package
+        uses: actions/upload-artifact@v4
+        with:
+          name: leave-app-release
+          path: release/leave-app.zip
