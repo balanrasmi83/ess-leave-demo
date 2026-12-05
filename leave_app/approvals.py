@@ -6,7 +6,7 @@ DECISIONS = {"approve": "approved", "reject": "rejected"}
 def pending_for_manager(manager_id, teams, requests):
     """Return the pending requests of this manager's own team only."""
     team = teams.get(manager_id, [])
-    return [r for r in requests if r["employee_id"] in team]
+    return [r for r in requests if r["employee_id"] in team and r["status"] == "pending"]
 
 
 def decide_request(manager_id, request, decision, teams, comment=""):
